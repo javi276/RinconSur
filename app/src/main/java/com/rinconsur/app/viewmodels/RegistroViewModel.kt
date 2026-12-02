@@ -1,4 +1,5 @@
-package com.rinconsur.app.viewmodels
+﻿package com.rinconsur.app.viewmodels
+import com.rinconsur.app.repository.remote.MicroservicioRetrofit
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -205,7 +206,7 @@ class RegistroViewModel(application: Application) : AndroidViewModel(application
         )
         // Se limpia el formulario de inmediato para evitar guardar dos veces con doble toque
         _checkIn.value = CheckInUiState(accesoId = parametros.accesoId, guardado = true)
-        viewModelScope.launch(Dispatchers.IO) { registroDao.insert(registro) }
+        viewModelScope.launch(Dispatchers.IO) { registroDao.insert(registro); try { MicroservicioRetrofit.api.crearRegistro(registro) } catch (_: Exception) {} }
         return true
     }
 
@@ -231,7 +232,7 @@ class RegistroViewModel(application: Application) : AndroidViewModel(application
         }
         val actualizado = registro.copy(accesoSalidaId = f.accesoSalidaId, checkOut = ahora(), compro = f.compro)
         _checkOut.value = CheckOutUiState(guardado = true)
-        viewModelScope.launch(Dispatchers.IO) { registroDao.update(actualizado) }
+        viewModelScope.launch(Dispatchers.IO) { registroDao.update(actualizado); try { MicroservicioRetrofit.api.actualizarRegistro(actualizado.id, actualizado) } catch (_: Exception) {} }
         return true
     }
 
@@ -314,7 +315,7 @@ class RegistroViewModel(application: Application) : AndroidViewModel(application
             compro = if (yaSalio) f.compro else null
         )
         _editar.update { it.copy(guardado = true) }
-        viewModelScope.launch(Dispatchers.IO) { registroDao.update(actualizado) }
+        viewModelScope.launch(Dispatchers.IO) { registroDao.update(actualizado); try { MicroservicioRetrofit.api.actualizarRegistro(actualizado.id, actualizado) } catch (_: Exception) {} }
         return true
     }
 
@@ -324,7 +325,9 @@ class RegistroViewModel(application: Application) : AndroidViewModel(application
     // ======================= DELETE (Historial) =======================
     fun eliminarRegistro(registro: Registro) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { registroDao.delete(registro) }
+            withContext(Dispatchers.IO) { registroDao.delete(registro); try { MicroservicioRetrofit.api.eliminarRegistro(registro.id) } catch (_: Exception) {} }
         }
     }
 }
+
+

@@ -10,11 +10,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,7 +55,6 @@ import com.rinconsur.app.view.ui.HistorialScreen
 import com.rinconsur.app.view.ui.HomeScreen
 import com.rinconsur.app.view.ui.LoginScreen
 import com.rinconsur.app.view.ui.ParametrosScreen
-import com.rinconsur.app.view.ui.PostScreen
 import com.rinconsur.app.view.ui.RegisterScreen
 import com.rinconsur.app.view.utils.navEnterTransition
 import com.rinconsur.app.view.utils.navExitTransition
@@ -65,10 +64,11 @@ import com.rinconsur.app.viewmodels.LoginViewModel
 import com.rinconsur.app.viewmodels.ParametrosViewModel
 import com.rinconsur.app.viewmodels.PostViewModel
 import com.rinconsur.app.viewmodels.RegistroViewModel
+import com.rinconsur.app.view.ui.ComunicadosScreen
 import com.rinconsur.app.viewmodels.UserViewModel
 import kotlinx.coroutines.launch
 
-/** Rutas de navegación */
+/** Rutas de navegaci�n */
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "crear_cuenta"
@@ -77,21 +77,21 @@ object Routes {
     const val CHECK_OUT = "check_out"
     const val HISTORIAL = "historial"
     const val PARAMETROS = "parametros"
-    const val POSTS = "comunicados"                   // pantalla de la API Rest (Guía 14)
+    const val COMUNICADOS = "comunicados"
     const val EDITAR = "editar_registro/{id}"          // ruta con argumento: el id del registro
     fun editar(id: Int) = "editar_registro/$id"        // arma la ruta real, ej: "editar_registro/5"
 }
 
 data class MenuItem(val route: String, val label: String, val icon: ImageVector)
 
-/** Opciones del menú lateral */
+/** Opciones del men� lateral */
 val menuItems = listOf(
     MenuItem(Routes.HOME, "Inicio", Icons.Default.Home),
     MenuItem(Routes.CHECK_IN, "Registrar entrada", Icons.AutoMirrored.Filled.Login),
     MenuItem(Routes.CHECK_OUT, "Registrar salida", Icons.AutoMirrored.Filled.ExitToApp),
     MenuItem(Routes.HISTORIAL, "Historial", Icons.Default.History),
-    MenuItem(Routes.PARAMETROS, "Parámetros del puesto", Icons.Default.Settings),
-    MenuItem(Routes.POSTS, "Comunicados (API Rest)", Icons.Default.Campaign)
+    MenuItem(Routes.PARAMETROS, "Par�metros del puesto", Icons.Default.Settings),
+    MenuItem(Routes.COMUNICADOS, "Comunicados", Icons.Default.Notifications)
 )
 
 private fun titleFor(route: String?): String = when (route) {
@@ -100,8 +100,8 @@ private fun titleFor(route: String?): String = when (route) {
     Routes.CHECK_IN -> "Check-in"
     Routes.CHECK_OUT -> "Check-out"
     Routes.HISTORIAL -> "Historial"
-    Routes.PARAMETROS -> "Parámetros"
-    Routes.POSTS -> "Comunicados (API Rest)"
+    Routes.PARAMETROS -> "Par�metros"
+    Routes.COMUNICADOS -> "Comunicados"
     Routes.EDITAR -> "Editar registro"
     else -> ""
 }
@@ -124,11 +124,11 @@ fun AppNavigation(
     val parametros by parametrosViewModel.parametros.collectAsStateWithLifecycle()
 
     val isLogin = currentRoute == null || currentRoute == Routes.LOGIN
-    val isPublic = isLogin || currentRoute == Routes.REGISTER // pantallas sin sesión
+    val isPublic = isLogin || currentRoute == Routes.REGISTER // pantallas sin sesi�n
     val isTopLevel = menuItems.any { it.route == currentRoute }
 
-    // Protección de sesión: si Android cerró la app y la reabrió en una pantalla interna
-    // sin usuario, se vuelve al Login. Así nunca se registra sin encargado/a.
+    // Protecci�n de sesi�n: si Android cerr� la app y la reabri� en una pantalla interna
+    // sin usuario, se vuelve al Login. As� nunca se registra sin encargado/a.
     LaunchedEffect(loginState.loggedUser, currentRoute) {
         if (loginState.loggedUser == null && !isPublic) {
             navController.navigate(Routes.LOGIN) {
@@ -185,7 +185,7 @@ fun AppNavigation(
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 NavigationDrawerItem(
-                    label = { Text("Cerrar sesión") },
+                    label = { Text("Cerrar sesi�n") },
                     icon = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
                     selected = false,
                     onClick = {
@@ -208,7 +208,7 @@ fun AppNavigation(
                         navigationIcon = {
                             if (isTopLevel) {
                                 IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                    Icon(Icons.Default.Menu, contentDescription = "Menú")
+                                    Icon(Icons.Default.Menu, contentDescription = "Men�")
                                 }
                             } else {
                                 IconButton(onClick = { navController.popBackStack() }) {
@@ -230,7 +230,7 @@ fun AppNavigation(
                 userViewModel = userViewModel,
                 registroViewModel = registroViewModel,
                 parametrosViewModel = parametrosViewModel,
-                postViewModel = postViewModel,
+            postViewModel = postViewModel,
                 currentUserName = loginState.loggedUser?.name ?: "",
                 parametros = parametros,
                 onNavigateTopLevel = ::navigateTopLevel
@@ -252,7 +252,7 @@ private fun AppNavHost(
     parametros: Parametros?,
     onNavigateTopLevel: (String) -> Unit
 ) {
-    // ANIMACIÓN 3 (view/utils/Animations.kt): deslizamiento horizontal entre pantallas
+    // ANIMACI�N 3 (view/utils/Animations.kt): deslizamiento horizontal entre pantallas
     NavHost(
         navController = navController,
         startDestination = Routes.LOGIN,
@@ -301,7 +301,7 @@ private fun AppNavHost(
                 onEditar = { id -> navController.navigate(Routes.editar(id)) }
             )
         }
-        // EDITAR: recibe el id del registro como argumento de navegación
+        // EDITAR: recibe el id del registro como argumento de navegaci�n
         composable(
             route = Routes.EDITAR,
             arguments = listOf(navArgument("id") { type = NavType.IntType })
@@ -316,9 +316,9 @@ private fun AppNavHost(
         composable(Routes.PARAMETROS) {
             ParametrosScreen(viewModel = parametrosViewModel)
         }
-        // API REST (Guía 14): comunicados desde jsonplaceholder con Retrofit
-        composable(Routes.POSTS) {
-            PostScreen(viewModel = postViewModel)
+        composable(Routes.COMUNICADOS) {
+            ComunicadosScreen(viewModel =    postViewModel)
         }
     }
 }
+

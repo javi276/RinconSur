@@ -81,13 +81,12 @@ dependencies {
 
     // Coil (mostrar fotos tomadas)
     implementation(libs.coil.compose)
-
-    // Retrofit y Gson Converter (API Rest, Guía 14). Las corrutinas ya estaban arriba.
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
 
     // Tests
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
